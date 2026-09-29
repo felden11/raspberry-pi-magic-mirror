@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Running Command Center</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #090909;
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 850px;
+            margin: auto;
+            padding: 24px;
+        }
+
+        .panel {
+            background: #171717;
+            border: 1px solid #292929;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            opacity: 0.65;
+            margin-bottom: 18px;
+        }
+
+        /* CLOCK */
+
+        .header {
+            text-align: center;
+            padding: 25px 10px 30px;
+        }
+
+        #time {
+            font-size: 64px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        #date {
+            font-size: 20px;
+            opacity: 0.6;
+            margin-top: 8px;
+        }
+
+        /* RACE */
+
+        .race-name {
+            text-align: center;
+            font-size: 31px;
+            font-weight: bold;
+        }
+
+        .race-date {
+            text-align: center;
+            opacity: 0.6;
+            margin-top: 7px;
+        }
+
+        .countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .countdown-item {
+            background: #222;
+            border-radius: 12px;
+            padding: 14px 5px;
+            text-align: center;
+        }
+
+        .countdown-value {
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .countdown-label {
+            margin-top: 4px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            opacity: 0.5;
+        }
+
+        /* RECOVERY */
+
+        .recovery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .recovery-item {
+            background: #222;
+            border-radius: 12px;
+            padding: 15px 6px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.55;
+        }
+
+        .metric-value {
+            font-size: 23px;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        /* RUNNING */
+
+        .running-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .running-item {
+            background: #222;
+            border-radius: 12px;
+            padding: 15px 6px;
+            text-align: center;
+        }
+
+        .latest-run {
+            margin-top: 12px;
+            padding: 16px;
+            background: #222;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        #latest_run_name {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        #latest_run_date {
+            opacity: 0.55;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        /* WEATHER */
+
+        .weather-current {
+            text-align: center;
+        }
+
+        .weather-temp-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        #weather_icon {
+            font-size: 45px;
+        }
+
+        #weather_temperature {
+            font-size: 55px;
+            font-weight: bold;
+        }
+
+        #weather_description {
+            font-size: 20px;
+            margin-top: 5px;
+        }
+
+        .weather-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .weather-stat {
+            background: #222;
+            border-radius: 11px;
+            padding: 12px 5px;
+            text-align: center;
+        }
+
+        .weather-label {
+            font-size: 11px;
+            opacity: 0.5;
+        }
+
+        .weather-value {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .sun-moon {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .sun-box,
+        .moon-box {
+            background: #222;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .sun-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .moon-main {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        .moon-detail {
+            opacity: 0.55;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        /* FORECAST */
+
+        .forecast-title {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            opacity: 0.55;
+            margin-top: 22px;
+            margin-bottom: 8px;
+        }
+
+        .forecast-row {
+            display: grid;
+            grid-template-columns: 50px 42px 1fr 85px 65px;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 5px;
+            border-bottom: 1px solid #303030;
+        }
+
+        .forecast-row:last-child {
+            border-bottom: none;
+        }
+
+        .forecast-day {
+            font-weight: bold;
+        }
+
+        .forecast-icon {
+            font-size: 23px;
+            text-align: center;
+        }
+
+        .forecast-description {
+            opacity: 0.7;
+            font-size: 13px;
+        }
+
+        .forecast-temp {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .forecast-rain {
+            text-align: right;
+            opacity: 0.65;
+            font-size: 13px;
+        }
+
+        /* RECENT RUNS */
+
+        .run-card {
+            background: #222;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .run-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .run-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .run-name {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .run-date {
+            opacity: 0.5;
+            font-size: 12px;
+        }
+
+        .run-stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 13px;
+        }
+
+        .run-stat {
+            text-align: center;
+        }
+
+        .run-stat-label {
+            opacity: 0.45;
+            font-size: 10px;
+        }
+
+        .run-stat-value {
+            margin-top: 4px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* PI */
+
+        .pi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+
+        .pi-item {
+            background: #222;
+            border-radius: 11px;
+            padding: 12px 5px;
+            text-align: center;
+        }
+
+        .network-info {
+            margin-top: 10px;
+            padding: 13px;
+            background: #222;
+            border-radius: 11px;
+            font-size: 12px;
+            opacity: 0.7;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                padding: 12px;
+            }
+
+            #time {
+                font-size: 46px;
+            }
+
+            .panel {
+                padding: 16px;
+            }
+
+            .countdown-value {
+                font-size: 23px;
+            }
+
+            .metric-value {
+                font-size: 19px;
+            }
+
+            .forecast-row {
+                grid-template-columns: 42px 35px 1fr 72px 55px;
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+
+<div class="dashboard">
+
+    <!-- CLOCK -->
+
+    <div class="header">
+        <div id="time">Loading...</div>
+        <div id="date">--</div>
+    </div>
+
+
+    <!-- NEXT RACE -->
+
+    <div class="panel">
+
+        <div class="panel-title">NEXT RACE</div>
+
+        <div class="race-name">
+            Log Run 10K
+        </div>
+
+        <div class="race-date">
+            Saturday, September 19, 2026 • 8:00 AM
+        </div>
+
+        <div class="countdown">
+
+            <div class="countdown-item">
+                <div class="countdown-value" id="race_days">--</div>
+                <div class="countdown-label">DAYS</div>
+            </div>
+
+            <div class="countdown-item">
+                <div class="countdown-value" id="race_hours">--</div>
+                <div class="countdown-label">HOURS</div>
+            </div>
+
+            <div class="countdown-item">
+                <div class="countdown-value" id="race_minutes">--</div>
+                <div class="countdown-label">MIN</div>
+            </div>
+
+            <div class="countdown-item">
+                <div class="countdown-value" id="race_seconds">--</div>
+                <div class="countdown-label">SEC</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECOVERY -->
+
+    <div class="panel">
+
+        <div class="panel-title">RECOVERY</div>
+
+        <div class="recovery-grid">
+
+            <div class="recovery-item">
+                <div class="metric-label">Sleep</div>
+                <div class="metric-value" id="garmin_sleep">--</div>
+            </div>
+
+            <div class="recovery-item">
+                <div class="metric-label">Sleep Score</div>
+                <div class="metric-value" id="garmin_sleep_score">--</div>
+            </div>
+
+            <div class="recovery-item">
+                <div class="metric-label">Body Battery</div>
+                <div class="metric-value" id="garmin_body_battery">--</div>
+            </div>
+
+            <div class="recovery-item">
+                <div class="metric-label">Resting HR</div>
+                <div class="metric-value" id="garmin_resting_hr">--</div>
+            </div>
+
+            <div class="recovery-item">
+                <div class="metric-label">Stress</div>
+                <div class="metric-value" id="garmin_stress">--</div>
+            </div>
+
+            <div class="recovery-item">
+                <div class="metric-label">HRV</div>
+                <div class="metric-value" id="garmin_hrv">--</div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RUNNING -->
+
+    <div class="panel">
+
+        <div class="panel-title">RUNNING</div>
+
+        <div class="running-grid">
+
+            <div class="running-item">
+                <div class="metric-label">This Week</div>
+                <div class="metric-value" id="weekly_miles">--</div>
+            </div>
+
+            <div class="running-item">
+                <div class="metric-label">Distance</div>
+                <div class="metric-value" id="latest_run_distance">--</div>
+            </div>
+
+            <div class="running-item">
+                <div class="metric-label">Pace</div>
+                <div class="metric-value" id="latest_run_pace">--</div>
+            </div>
+
+            <div class="running-item">
+                <div class="metric-label">Avg HR</div>
+                <div class="metric-value" id="latest_run_hr">--</div>
+            </div>
+
+            <div class="running-item">
+                <div class="metric-label">Elevation</div>
+                <div class="metric-value" id="latest_run_elevation">--</div>
+            </div>
+
+            <div class="running-item">
+                <div class="metric-label">Source</div>
+                <div class="metric-value">Strava</div>
+            </div>
+
+        </div>
+
+        <div class="latest-run">
+            <div class="metric-label">LATEST RUN</div>
+            <div id="latest_run_name">--</div>
+            <div id="latest_run_date">--</div>
+        </div>
+
+    </div>
+
+
+    <!-- WEATHER -->
+
+    <div class="panel">
+
+        <div class="panel-title">WEATHER</div>
+
+        <div class="weather-current">
+
+            <div class="weather-temp-row">
+                <div id="weather_icon">🌡️</div>
+                <div id="weather_temperature">--</div>
+            </div>
+
+            <div id="weather_description">--</div>
+
+        </div>
+
+
+        <div class="weather-stats">
+
+            <div class="weather-stat">
+                <div class="weather-label">FEELS</div>
+                <div class="weather-value" id="feels_like">--</div>
+            </div>
+
+            <div class="weather-stat">
+                <div class="weather-label">HIGH</div>
+                <div class="weather-value" id="today_high">--</div>
+            </div>
+
+            <div class="weather-stat">
+                <div class="weather-label">LOW</div>
+                <div class="weather-value" id="today_low">--</div>
+            </div>
+
+            <div class="weather-stat">
+                <div class="weather-label">RAIN</div>
+                <div class="weather-value" id="today_precipitation">--</div>
+            </div>
+
+            <div class="weather-stat">
+                <div class="weather-label">WIND</div>
+                <div class="weather-value" id="wind">--</div>
+            </div>
+
+            <div class="weather-stat">
+                <div class="weather-label">HUMIDITY</div>
+                <div class="weather-value" id="humidity">--</div>
+            </div>
+
+        </div>
+
+
+        <div class="sun-moon">
+
+            <div class="sun-box">
+
+                <div class="metric-label">
+                    SUN
+                </div>
+
+                <div class="sun-row">
+                    <span>🌅 Sunrise</span>
+                    <strong id="sunrise">--</strong>
+                </div>
+
+                <div class="sun-row">
+                    <span>🌇 Sunset</span>
+                    <strong id="sunset">--</strong>
+                </div>
+
+            </div>
+
+
+            <div class="moon-box">
+
+                <div class="metric-label">
+                    MOON
+                </div>
+
+                <div class="moon-main">
+                    <span id="moon_icon">🌑</span>
+                    <span id="moon_phase">--</span>
+                </div>
+
+                <div class="moon-detail">
+                    <span id="moon_illumination">--</span>% illuminated
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="forecast-title">
+            7-DAY FORECAST
+        </div>
+
+        <div id="forecast">
+            Loading forecast...
+        </div>
+
+    </div>
+
+
+    <!-- RECENT RUNS -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+            RECENT RUNS
+        </div>
+
+        <div id="recent_runs">
+            Loading...
+        </div>
+
+    </div>
+
+
+    <!-- RASPBERRY PI -->
+
+    <div class="panel">
+
+        <div class="panel-title">
+            RASPBERRY PI
+        </div>
+
+        <div class="pi-grid">
+
+            <div class="pi-item">
+                <div class="metric-label">CPU</div>
+                <div class="metric-value" id="cpu">--</div>
+            </div>
+
+            <div class="pi-item">
+                <div class="metric-label">RAM</div>
+                <div class="metric-value" id="ram">--</div>
+            </div>
+
+            <div class="pi-item">
+                <div class="metric-label">STORAGE</div>
+                <div class="metric-value" id="disk">--</div>
+            </div>
+
+            <div class="pi-item">
+                <div class="metric-label">TEMP</div>
+                <div class="metric-value" id="temperature">--</div>
+            </div>
+
+        </div>
+
+        <div class="network-info">
+
+            IP:
+            <span id="ip">--</span>
+
+            &nbsp; • &nbsp;
+
+            Uptime:
+            <span id="uptime">--</span>
+
+            <br>
+
+            ↓
+            <span id="download">--</span>
+
+            &nbsp;&nbsp;
+
+            ↑
+            <span id="upload">--</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // ---------------------------------------------
+    // HELPER
+    // ---------------------------------------------
+
+    function showValue(value, suffix = "") {
+
+        if (
+            value === undefined ||
+            value === null ||
+            value === "--"
+        ) {
+            return "--";
+        }
+
+        return value + suffix;
+    }
+
+
+    // ---------------------------------------------
+    // RACE COUNTDOWN
+    // ---------------------------------------------
+
+    function updateRaceCountdown() {
+
+        const raceDate =
+            new Date(
+                2026,
+                8,
+                19,
+                8,
+                0,
+                0
+            );
+
+        const now = new Date();
+
+        const difference =
+            raceDate - now;
+
+
+        if (difference <= 0) {
+
+            document.getElementById("race_days").textContent = "0";
+            document.getElementById("race_hours").textContent = "00";
+            document.getElementById("race_minutes").textContent = "00";
+            document.getElementById("race_seconds").textContent = "00";
+
+            return;
+        }
+
+
+        const days =
+            Math.floor(
+                difference /
+                86400000
+            );
+
+
+        const hours =
+            Math.floor(
+                (difference % 86400000)
+                / 3600000
+            );
+
+
+        const minutes =
+            Math.floor(
+                (difference % 3600000)
+                / 60000
+            );
+
+
+        const seconds =
+            Math.floor(
+                (difference % 60000)
+                / 1000
+            );
+
+
+        document.getElementById("race_days").textContent =
+            days;
+
+        document.getElementById("race_hours").textContent =
+            String(hours).padStart(2, "0");
+
+        document.getElementById("race_minutes").textContent =
+            String(minutes).padStart(2, "0");
+
+        document.getElementById("race_seconds").textContent =
+            String(seconds).padStart(2, "0");
+    }
+
+
+    // ---------------------------------------------
+    // FORECAST
+    // ---------------------------------------------
+
+    function displayForecast(forecast) {
+
+        const container =
+            document.getElementById(
+                "forecast"
+            );
+
+        container.innerHTML = "";
+
+
+        if (
+            !forecast ||
+            forecast.length === 0
+        ) {
+
+            container.textContent =
+                "Forecast unavailable";
+
+            return;
+        }
+
+
+        forecast.forEach(
+            function(day) {
+
+                const row =
+                    document.createElement(
+                        "div"
+                    );
+
+                row.className =
+                    "forecast-row";
+
+
+                row.innerHTML = `
+
+                    <div class="forecast-day">
+                        ${day.day}
+                    </div>
+
+                    <div class="forecast-icon">
+                        ${day.icon}
+                    </div>
+
+                    <div class="forecast-description">
+                        ${day.description}
+                    </div>
+
+                    <div class="forecast-temp">
+                        ${day.high}° / ${day.low}°
+                    </div>
+
+                    <div class="forecast-rain">
+                        💧 ${day.precipitation}%
+                    </div>
+                `;
+
+
+                container.appendChild(
+                    row
+                );
+            }
+        );
+    }
+
+
+    // ---------------------------------------------
+    // RECENT RUNS
+    // ---------------------------------------------
+
+    function displayRecentRuns(runs) {
+
+        const container =
+            document.getElementById(
+                "recent_runs"
+            );
+
+        container.innerHTML = "";
+
+
+        if (
+            !runs ||
+            runs.length === 0
+        ) {
+
+            container.textContent =
+                "No recent runs found.";
+
+            return;
+        }
+
+
+        runs.forEach(
+            function(run) {
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+                card.className =
+                    "run-card";
+
+
+                card.innerHTML = `
+
+                    <div class="run-header">
+
+                        <div class="run-name">
+                            ${run.name}
+                        </div>
+
+                        <div class="run-date">
+                            ${run.date}
+                        </div>
+
+                    </div>
+
+
+                    <div class="run-stats">
+
+                        <div class="run-stat">
+                            <div class="run-stat-label">
+                                DISTANCE
+                            </div>
+                            <div class="run-stat-value">
+                                ${run.distance} mi
+                            </div>
+                        </div>
+
+                        <div class="run-stat">
+                            <div class="run-stat-label">
+                                TIME
+                            </div>
+                            <div class="run-stat-value">
+                                ${run.time}
+                            </div>
+                        </div>
+
+                        <div class="run-stat">
+                            <div class="run-stat-label">
+                                PACE
+                            </div>
+                            <div class="run-stat-value">
+                                ${run.pace}
+                            </div>
+                        </div>
+
+                        <div class="run-stat">
+                            <div class="run-stat-label">
+                                HR
+                            </div>
+                            <div class="run-stat-value">
+                                ${showValue(run.average_hr, " bpm")}
+                            </div>
+                        </div>
+
+                        <div class="run-stat">
+                            <div class="run-stat-label">
+                                ELEV
+                            </div>
+                            <div class="run-stat-value">
+                                ${run.elevation} ft
+                            </div>
+                        </div>
+
+                    </div>
+                `;
+
+
+                container.appendChild(
+                    card
+                );
+            }
+        );
+    }
+
+
+    // ---------------------------------------------
+    // UPDATE DASHBOARD
+    // ---------------------------------------------
+
+    async function updateDashboard() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/data"
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    "API returned "
+                    + response.status
+                );
+            }
+
+
+            const data =
+                await response.json();
+
+
+            // CLOCK
+
+            document.getElementById("time").textContent =
+                data.time;
+
+            document.getElementById("date").textContent =
+                data.date;
+
+
+            // GARMIN
+
+            document.getElementById("garmin_sleep").textContent =
+                data.garmin_sleep;
+
+            document.getElementById("garmin_sleep_score").textContent =
+                data.garmin_sleep_score;
+
+            document.getElementById("garmin_body_battery").textContent =
+                data.garmin_body_battery;
+
+            document.getElementById("garmin_resting_hr").textContent =
+                showValue(
+                    data.garmin_resting_hr,
+                    " bpm"
+                );
+
+            document.getElementById("garmin_stress").textContent =
+                data.garmin_stress;
+
+            document.getElementById("garmin_hrv").textContent =
+                showValue(
+                    data.garmin_hrv,
+                    " ms"
+                );
+
+
+            // RUNNING
+
+            document.getElementById("weekly_miles").textContent =
+                showValue(
+                    data.weekly_miles,
+                    " mi"
+                );
+
+            document.getElementById("latest_run_distance").textContent =
+                showValue(
+                    data.latest_run_distance,
+                    " mi"
+                );
+
+            document.getElementById("latest_run_pace").textContent =
+                data.latest_run_pace;
+
+            document.getElementById("latest_run_hr").textContent =
+                showValue(
+                    data.latest_run_hr,
+                    " bpm"
+                );
+
+            document.getElementById("latest_run_elevation").textContent =
+                showValue(
+                    data.latest_run_elevation,
+                    " ft"
+                );
+
+            document.getElementById("latest_run_name").textContent =
+                data.latest_run_name;
+
+            document.getElementById("latest_run_date").textContent =
+                data.latest_run_date;
+
+
+            displayRecentRuns(
+                data.recent_runs
+            );
+
+
+            // WEATHER
+
+            document.getElementById("weather_icon").textContent =
+                data.weather_icon;
+
+            document.getElementById("weather_temperature").textContent =
+                showValue(
+                    data.weather_temperature,
+                    "°F"
+                );
+
+            document.getElementById("weather_description").textContent =
+                data.weather_description;
+
+            document.getElementById("feels_like").textContent =
+                showValue(
+                    data.feels_like,
+                    "°"
+                );
+
+            document.getElementById("today_high").textContent =
+                showValue(
+                    data.today_high,
+                    "°"
+                );
+
+            document.getElementById("today_low").textContent =
+                showValue(
+                    data.today_low,
+                    "°"
+                );
+
+            document.getElementById("today_precipitation").textContent =
+                showValue(
+                    data.today_precipitation,
+                    "%"
+                );
+
+            document.getElementById("wind").textContent =
+                showValue(
+                    data.wind,
+                    " mph"
+                );
+
+            document.getElementById("humidity").textContent =
+                showValue(
+                    data.humidity,
+                    "%"
+                );
+
+            document.getElementById("sunrise").textContent =
+                data.sunrise;
+
+            document.getElementById("sunset").textContent =
+                data.sunset;
+
+            document.getElementById("moon_icon").textContent =
+                data.moon_icon;
+
+            document.getElementById("moon_phase").textContent =
+                data.moon_phase;
+
+            document.getElementById("moon_illumination").textContent =
+                data.moon_illumination;
+
+
+            displayForecast(
+                data.forecast
+            );
+
+
+            // RASPBERRY PI
+
+            document.getElementById("cpu").textContent =
+                showValue(
+                    data.cpu,
+                    "%"
+                );
+
+            document.getElementById("ram").textContent =
+                showValue(
+                    data.ram,
+                    "%"
+                );
+
+            document.getElementById("disk").textContent =
+                showValue(
+                    data.disk,
+                    "%"
+                );
+
+            document.getElementById("temperature").textContent =
+                data.temperature;
+
+            document.getElementById("ip").textContent =
+                data.ip;
+
+            document.getElementById("uptime").textContent =
+                data.uptime;
+
+            document.getElementById("download").textContent =
+                showValue(
+                    data.download,
+                    " KB/s"
+                );
+
+            document.getElementById("upload").textContent =
+                showValue(
+                    data.upload,
+                    " KB/s"
+                );
+        }
+
+        catch (error) {
+
+            console.error(
+                "Dashboard error:",
+                error
+            );
+        }
+    }
+
+
+    // ---------------------------------------------
+    // START
+    // ---------------------------------------------
+
+    updateRaceCountdown();
+    updateDashboard();
+
+    setInterval(
+        updateRaceCountdown,
+        1000
+    );
+
+    setInterval(
+        updateDashboard,
+        1000
+    );
+
+</script>
+
+</body>
+</html>

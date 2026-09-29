@@ -1,0 +1,23 @@
+# Environment variables / secrets
+.env
+strava_tokens.json
+
+# Python virtual environment
+venv/
+.venv/
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Development backups
+app_backup.py
+app_before_*.py
