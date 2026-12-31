@@ -77,6 +77,11 @@ last_network_data = psutil.net_io_counters()
 # MAIN PAGE
 # --------------------------------------------------
 
+@app.route("/v2")
+def command_center_v2():
+    return render_template("command_center_v2.html")
+
+
 @app.route("/")
 def home():
 
@@ -2258,3 +2263,4 @@ if __name__ == "__main__":
 
         debug=False
     )
+
